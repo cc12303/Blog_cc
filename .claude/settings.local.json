@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(jar tf *)",
+      "Read(//c/Users/ASUS/.m2/repository/com/baomidou/**)",
+      "Bash(javap -c -p -classpath \"mybatis-plus-spring-boot-autoconfigure/3.5.9/mybatis-plus-spring-boot-autoconfigure-3.5.9.jar;mybatis-plus-extension/3.5.9/mybatis-plus-extension-3.5.9.jar;mybatis-plus-core/3.5.9/mybatis-plus-core-3.5.9.jar\" com.baomidou.mybatisplus.autoconfigure.MybatisPlusInnerInterceptorAutoConfiguration)",
+      "WebSearch",
+      "Bash(mvn compile *)",
+      "Bash(python *)",
+      "Bash(npx tailwindcss *)",
+      "Bash(curl -s -o NUL -w \"%{http_code}\" \"http://localhost:8080/css/tailwind.css\")",
+      "Bash(npm run *)"
+    ]
+  }
+}

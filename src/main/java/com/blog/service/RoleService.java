@@ -1,0 +1,17 @@
+package com.blog.service;
+
+import com.baomidou.mybatisplus.extension.service.IService;
+import com.blog.entity.Role;
+
+import java.util.List;
+
+public interface RoleService extends IService<Role> {
+
+    List<Role> listAll();
+
+    boolean createRole(Role role);
+
+    boolean updateRole(Role role);
+
+    boolean deleteRole(Long id);
+}

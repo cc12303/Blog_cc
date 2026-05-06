@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::#mainContent})}">
+<head><meta charset="UTF-8"><title>角色管理</title></head>
+<body>
+<div id="mainContent" class="px-6 py-6 lg:px-8 lg:py-8"
+     th:with="currentPage='roles', pageTitle='角色管理'">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">角色管理</h1>
+        <button onclick="openRoleModal()"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white text-sm font-medium rounded-xl hover:bg-emerald-700 transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            添加角色
+        </button>
+    </div>
+
+    <div th:if="${error}" class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm" th:text="${error}"></div>
+    <div th:if="${success}" class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-sm" th:text="${success}"></div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-left">
+                        <th class="px-6 py-3 font-medium text-slate-600">编号</th>
+                        <th class="px-6 py-3 font-medium text-slate-600">角色名称</th>
+                        <th class="px-6 py-3 font-medium text-slate-600">角色代码</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 hidden md:table-cell">描述</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 hidden md:table-cell">创建时间</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 text-right">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr th:each="role : ${roles}" class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-3 text-slate-500 font-mono text-xs" th:text="${role.id}">1</td>
+                        <td class="px-6 py-3 font-medium text-slate-800" th:text="${role.roleName}">Super Admin</td>
+                        <td class="px-6 py-3">
+                            <span class="text-xs px-2 py-1 bg-slate-100 text-slate-600 rounded-full font-mono" th:text="${role.roleCode}">ROLE_SUPER_ADMIN</span>
+                        </td>
+                        <td class="px-6 py-3 text-slate-500 hidden md:table-cell" th:text="${role.description ?: '-'}">Desc</td>
+                        <td class="px-6 py-3 text-slate-400 text-xs hidden md:table-cell" th:text="${#temporals.format(role.createdAt, 'yyyy-MM-dd')}">Date</td>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <button th:attr="data-id=${role.id},data-rolename=${role.roleName},data-rolecode=${role.roleCode},data-description=${role.description ?: ''}"
+                                        onclick="editRole(this.dataset.id, this.dataset.rolename, this.dataset.rolecode, this.dataset.description)"
+                                        class="text-xs px-2.5 py-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors">编辑</button>
+                                <form th:action="@{/admin/roles/{id}/delete(id=${role.id})}" method="post"
+                                      th:attr="data-rolename=${role.roleName}"
+                                      onsubmit="return confirm('删除角色：' + this.dataset.rolename + '?')" class="inline">
+                                    <button type="submit"
+                                            th:disabled="${role.id <= 3}"
+                                            th:classappend="${role.id <= 3} ? 'text-slate-300 cursor-not-allowed' : 'text-slate-400 hover:bg-red-50 hover:text-red-600'"
+                                            class="text-xs px-2.5 py-1.5 rounded-lg transition-colors">删除</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${roles == null || roles.isEmpty()}">
+                        <td colspan="6" class="px-6 py-12 text-center text-slate-400">暂无角色</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Role Modal -->
+    <div id="roleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4" onclick="if(event.target===this)closeRoleModal()">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100">
+                <h3 class="font-semibold text-slate-800" id="roleModalTitle">添加角色</h3>
+                <button onclick="closeRoleModal()" class="p-1 text-slate-400 hover:text-slate-600 text-lg">&times;</button>
+            </div>
+            <form id="roleForm" method="post" class="px-6 py-4 space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">角色名称</label>
+                    <input type="text" name="roleName" id="formRoleName" required
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">角色代码</label>
+                    <input type="text" name="roleCode" id="formRoleCode" required
+                           class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                           placeholder="例如 ROLE_EDITOR">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-slate-700 mb-1">描述</label>
+                    <textarea name="description" id="formRoleDesc" rows="2"
+                              class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none resize-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeRoleModal()" class="px-4 py-2 text-sm text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">取消</button>
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 text-white text-sm font-medium rounded-lg hover:bg-emerald-700 transition-colors">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+<script>
+function openRoleModal() {
+    document.getElementById('roleModalTitle').textContent = '添加角色';
+    document.getElementById('roleForm').action = '/admin/roles';
+    document.getElementById('formRoleName').value = '';
+    document.getElementById('formRoleCode').value = '';
+    document.getElementById('formRoleDesc').value = '';
+    document.getElementById('roleModal').classList.remove('hidden');
+    document.getElementById('roleModal').classList.add('flex');
+}
+
+function editRole(id, name, code, desc) {
+    document.getElementById('roleModalTitle').textContent = '编辑角色';
+    document.getElementById('roleForm').action = '/admin/roles/' + id;
+    document.getElementById('formRoleName').value = name;
+    document.getElementById('formRoleCode').value = code;
+    document.getElementById('formRoleDesc').value = desc || '';
+    document.getElementById('roleModal').classList.remove('hidden');
+    document.getElementById('roleModal').classList.add('flex');
+}
+
+function closeRoleModal() {
+    document.getElementById('roleModal').classList.add('hidden');
+    document.getElementById('roleModal').classList.remove('flex');
+}
+</script>
+</div>
+</body>
+</html>

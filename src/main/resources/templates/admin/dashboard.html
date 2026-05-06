@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::#mainContent})}">
+<head><meta charset="UTF-8"><title>仪表盘</title></head>
+<body>
+<div id="mainContent" class="px-6 py-6 lg:px-8 lg:py-8"
+     th:with="currentPage='dashboard', pageTitle='仪表盘'">
+
+    <h1 class="text-2xl font-bold text-slate-800 mb-6">仪表盘</h1>
+
+    <!-- Stats cards -->
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197"/></svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${userCount}">0</p>
+                    <p class="text-sm text-slate-500">用户总数</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-emerald-100 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2"/></svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${postCount}">0</p>
+                    <p class="text-sm text-slate-500">文章总数</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-amber-100 rounded-xl flex items-center justify-center">
+                    <svg class="w-6 h-6 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                </div>
+                <div>
+                    <p class="text-2xl font-bold text-slate-800" th:text="${recentPosts?.total ?: 0}">0</p>
+                    <p class="text-sm text-slate-500">全部文章</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent posts -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="font-semibold text-slate-800">最近文章</h2>
+            <a href="/new?ref=admin" class="text-sm text-emerald-600 hover:text-emerald-700 font-medium">+ 新建</a>
+        </div>
+        <div class="divide-y divide-slate-100">
+            <div th:each="post : ${recentPosts?.records ?: {}}" class="px-6 py-4 hover:bg-slate-50 transition-colors">
+                <div class="flex items-center justify-between">
+                    <div class="min-w-0 flex-1">
+                        <a th:href="@{/posts/{id}(id=${post.id})}" class="text-sm font-medium text-slate-800 hover:text-emerald-600 truncate block"
+                           th:text="${post.title}">Post title</a>
+                        <div class="flex items-center gap-3 mt-1">
+                            <span th:if="${post.status == 1}" class="text-xs px-2 py-0.5 bg-emerald-100 text-emerald-700 rounded-full font-medium">已发布</span>
+                            <span th:unless="${post.status == 1}" class="text-xs px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full font-medium">草稿</span>
+                            <span class="text-xs text-slate-400" th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01</span>
+                        </div>
+                    </div>
+                    <a th:href="@{/posts/{id}/edit(id=${post.id},ref='admin')}" class="text-xs text-slate-400 hover:text-emerald-600 ml-4">编辑</a>
+                </div>
+            </div>
+            <div th:if="${recentPosts?.records == null || recentPosts.records.isEmpty()}" class="px-6 py-8 text-center text-sm text-slate-400">
+                暂无文章。<a href="/new?ref=admin" class="text-emerald-600">写第一篇文章</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

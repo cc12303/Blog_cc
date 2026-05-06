@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::#mainContent})}">
+<head><meta charset="UTF-8"><title>文章管理</title></head>
+<body>
+<div id="mainContent" class="px-6 py-6 lg:px-8 lg:py-8"
+     th:with="currentPage='posts', pageTitle='文章管理'">
+
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+        <h1 class="text-2xl font-bold text-slate-800">文章管理</h1>
+        <a href="/new?ref=admin"
+           class="inline-flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white text-sm font-medium rounded-xl hover:bg-emerald-700 transition-colors shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            新建文章
+        </a>
+    </div>
+
+    <div th:if="${error}" class="mb-4 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm" th:text="${error}"></div>
+    <div th:if="${success}" class="mb-4 p-4 bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-xl text-sm" th:text="${success}"></div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="bg-slate-50 text-left">
+                        <th class="px-6 py-3 font-medium text-slate-600">标题</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 hidden md:table-cell">状态</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 hidden md:table-cell">阅读量</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 hidden lg:table-cell">日期</th>
+                        <th class="px-6 py-3 font-medium text-slate-600 text-right">操作</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    <tr th:each="post : ${page.records}" class="hover:bg-slate-50/50 transition-colors">
+                        <td class="px-6 py-3">
+                            <a th:href="@{/posts/{id}(id=${post.id})}" class="font-medium text-slate-800 hover:text-emerald-600 line-clamp-1" th:text="${post.title}">Title</a>
+                        </td>
+                        <td class="px-6 py-3 hidden md:table-cell">
+                            <span th:if="${post.status == 1}" class="text-xs px-2 py-1 bg-emerald-100 text-emerald-700 rounded-full font-medium">已发布</span>
+                            <span th:unless="${post.status == 1}" class="text-xs px-2 py-1 bg-amber-100 text-amber-700 rounded-full font-medium">草稿</span>
+                        </td>
+                        <td class="px-6 py-3 text-slate-500 hidden md:table-cell" th:text="${post.viewCount}">0</td>
+                        <td class="px-6 py-3 text-slate-400 text-xs hidden lg:table-cell" th:text="${#temporals.format(post.createdAt, 'yyyy-MM-dd HH:mm')}">Date</td>
+                        <td class="px-6 py-3 text-right">
+                            <div class="flex items-center justify-end gap-2">
+                                <a th:href="@{/posts/{id}/edit(id=${post.id},ref='admin')}"
+                                   class="text-xs px-2.5 py-1.5 text-slate-600 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors">编辑</a>
+                                <form th:action="@{/posts/{id}/delete(id=${post.id})}" method="post"
+                                      th:attr="data-title=${post.title}"
+                                      onsubmit="return confirm('删除文章：' + this.dataset.title + '?')" class="inline">
+                                    <button type="submit" class="text-xs px-2.5 py-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 rounded-lg transition-colors">删除</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr th:if="${page.records == null || page.records.isEmpty()}">
+                        <td colspan="5" class="px-6 py-12 text-center text-slate-400">
+                            暂无文章。<a href="/posts/new" class="text-emerald-600 font-medium">写第一篇文章</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${page.pages > 1}" class="px-6 py-3 border-t border-slate-100 flex items-center justify-between text-sm">
+            <span class="text-slate-500">第 <span th:text="${page.current}">1</span> / <span th:text="${page.pages}">1</span> 页</span>
+            <div class="flex gap-1">
+                <a th:if="${page.hasPrevious()}" th:href="@{/admin/posts(page=${page.current - 1})}" class="px-3 py-1.5 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50">上一页</a>
+                <a th:if="${page.hasNext()}" th:href="@{/admin/posts(page=${page.current + 1})}" class="px-3 py-1.5 border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-50">下一页</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>
